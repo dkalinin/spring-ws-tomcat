@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+    id 'war'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(11)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    springVersion = '5.3.27'
+}
+
+dependencies {
+    // Spring
+    implementation "org.springframework:spring-webmvc:${springVersion}"
+    implementation "org.springframework:spring-websocket:${springVersion}"
+    implementation "org.springframework:spring-messaging:${springVersion}"
+
+    // Servlet API (Tomcat надає в контейнері; не пакуємо в WAR)
+    compileOnly "javax.servlet:javax.servlet-api:4.0.1"
+
+    // (опційно) простий логер, щоб бачити логи в Tomcat
+    runtimeOnly "org.slf4j:slf4j-simple:2.0.16"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+war {
+    archiveFileName = "${rootProject.name}.war"
+}

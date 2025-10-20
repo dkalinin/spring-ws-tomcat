@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>WebSocket Echo Test</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        #log { border: 1px solid #ccc; padding: 1rem; height: 200px; overflow: auto; }
+        input, button { padding: .5rem; }
+    </style>
+</head>
+<body>
+<h1>WebSocket Echo Test</h1>
+
+<p>
+    <label>Повідомлення:
+        <input id="msg" value="hello" />
+    </label>
+    <button id="connect">Connect</button>
+    <button id="send" disabled>Send</button>
+    <button id="close" disabled>Close</button>
+</p>
+
+<div id="log"></div>
+
+<script>
+    let ws;
+    const log = (s) => {
+      const div = document.getElementById('log');
+      div.innerHTML += s + '<br/>';
+      div.scrollTop = div.scrollHeight;
+    };
+
+    function socketUrl() {
+      // Якщо контекст WAR називається spring-ws-tomcat, то URL буде:
+      // ws://localhost:8080/spring-ws-tomcat/ws/echo
+      const ctx = window.location.pathname.split('/')[1]; // context path
+      const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      return `${proto}://${window.location.host}/${ctx}/ws/echo`;
+    }
+
+    document.getElementById('connect').onclick = () => {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      const url = socketUrl();
+      log('Connecting to ' + url + ' ...');
+      ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        log('OPEN');
+        document.getElementById('send').disabled = false;
+        document.getElementById('close').disabled = false;
+      };
+      ws.onmessage = (e) => log('RECV: ' + e.data);
+      ws.onclose = () => {
+        log('CLOSED');
+        document.getElementById('send').disabled = true;
+        document.getElementById('close').disabled = true;
+      };
+      ws.onerror = (e) => log('ERROR: ' + (e && e.message ? e.message : 'check console'));
+    };
+
+    document.getElementById('send').onclick = () => {
+      const txt = document.getElementById('msg').value;
+      log('SEND: ' + txt);
+      ws.send(txt);
+    };
+
+    document.getElementById('close').onclick = () => ws.close();
+</script>
+</body>
+</html>
